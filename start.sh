@@ -42,7 +42,7 @@ rclone copy --error-on-no-transfer c1:"$line"  /tmp/ || continue
 echo 'START CONVERTING...'
 # old ffmpeg way - `-b:v 512k`
 # svtav1 native way - `"rc=1:tbr=512:mbr=768"`
-ffmpeg -threads $(nproc) -i /tmp/"$fileext" -pix_fmt yuv420p10le -s 1334x750 -map 0:0 -map 0:1 -c:v libsvtav1 -preset 4 -svtav1-params "fast-decode=1:rc=1:tbr=512:mbr=768"  -c:a libopus -b:a 64k -ac 2 -filter:a "volume=1.5" "/tmp/$filename.av1.mkv" || { echo "Failed to convert file"; exit 1; };
+ffmpeg -threads $(nproc) -i /tmp/"$fileext" -pix_fmt yuv420p10le -s 1334x750 -map 0:0 -map 0:1 -c:v libsvtav1 -preset 4 -svtav1-params "fast-decode=1:rc=1:tbr=512"  -c:a libopus -b:a 64k -ac 2 -filter:a "volume=1.5" "/tmp/$filename.av1.mkv" || { echo "Failed to convert file"; exit 1; };
 
 echo 'COPY RESULT TO D'
 rclone copyto --error-on-no-transfer /tmp/"$filename.av1.mkv" c2:"$opath"/"$filename.mkv" && rclone deletefile "c1:$line" && rm -rf /tmp/"$fileext"  /tmp/"$filename.av1.mkv"
